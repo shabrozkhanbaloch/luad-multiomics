@@ -6,7 +6,7 @@ What it is for
     Turns the per-patient clinical record into the table of clinical
     covariates the models read: six covariates and four 0/1 columns that
     say "this value was missing". Together they are the ten clinical
-    covariates of the README. It also writes a table of baseline
+    covariates of docs/methods.md. It also writes a table of baseline
     characteristics.
 
 Where it sits
@@ -27,7 +27,7 @@ Writes
 How to run (from the project folder, with the project's Python)
     .venv/bin/python prep/05_preprocess_clinical.py
 
-The README states that this step was rerun in this repository and
+docs/reproduce.md states that this step was rerun in this repository and
 reproduced the files in data/processed exactly.
 
 Why missing values are not filled in here

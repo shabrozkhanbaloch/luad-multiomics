@@ -48,7 +48,7 @@
 # though they note methylation helped in some cancers. Vale-Silva and Rohr
 # (2021) put methylation at 0.736 across 33 cancers, below clinical at
 # 0.809. In this project, too, methylation did not improve on the clinical
-# covariates (README, finding 1).
+# covariates (README, quick result 1).
 #
 # WHAT HAPPENS HERE, AND WHY EACH STEP CANNOT LEAK
 # ------------------------------------------------

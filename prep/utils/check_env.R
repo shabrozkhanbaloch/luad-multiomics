@@ -47,7 +47,7 @@ cat("  R", paste0(R.version$major, ".", R.version$minor), "\n")
 # Check the required packages. `ok` holds TRUE or FALSE for each one.
 ok <- vapply(required, show, logical(1))
 
-cat("\n  optional (Python provides these - see README):\n")
+cat("\n  optional (Python provides these - see docs/reproduce.md):\n")
 # Show the optional ones for information; the result is not used.
 invisible(vapply(optional, show, logical(1)))
 

@@ -183,7 +183,7 @@ def fit_mofa(X: dict[str, np.ndarray], cfg: dict, seed: int) -> Mofa:
     Each view is centred per feature and divided by one number, its overall
     SD, so a view with many features does not dominate through scale alone.
     All views use a Gaussian likelihood, including the 0/1 mutation view; that
-    is an approximation, stated in the README.
+    is an approximation, stated in docs/methods.md.
 
     X
         View name -> patients x features. Every view has the same patients

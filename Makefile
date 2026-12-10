@@ -41,7 +41,7 @@ help:
 	@echo "Setup and data"
 	@echo "  make setup       create .venv and install requirements (needs Python 3.13)"
 	@echo "  make data        download the prepared data (1.5 GB) and check it; then 'make all' runs"
-	@echo "  make prep        rebuild data/processed from data/raw (needs R, see README)"
+	@echo "  make prep        rebuild data/processed from data/raw (needs R, see docs/reproduce.md)"
 	@echo "  make download    fetch the raw data except methylation (needs R; skips what is present)"
 	@echo "  make download-methylation   fetch the methylation files and the probe annotation (needs R)"
 
@@ -95,7 +95,7 @@ figures:
 	$(PY) scripts/07_figures.py
 cohort:
 	$(PY) scripts/08_cohort_table.py
-# Steps 10 and 11 were added after the first run (see README). They read the
+# Steps 10 and 11 were added after the first run (see docs/methods.md). They read the
 # predictions of step 1 and the factor scores of step 4, and fit nothing.
 survival:
 	$(PY) scripts/10_survival_curves.py
@@ -123,7 +123,7 @@ freeze:
 DATA_URL ?= https://zenodo.org/records/24509337/files/luad-multiomics-data-v1.tar?download=1
 DATA_TAR := luad-multiomics-data-v1.tar
 data:
-	@test -n "$(DATA_URL)" || { echo "Set DATA_URL to the address of $(DATA_TAR) (README, section Data)."; exit 1; }
+	@test -n "$(DATA_URL)" || { echo "Set DATA_URL to the address of $(DATA_TAR) (docs/reproduce.md, section Data)."; exit 1; }
 	curl -L --fail -o $(DATA_TAR) "$(DATA_URL)"
 	sha256sum -c config/data_bundle.sha256 || shasum -a 256 -c config/data_bundle.sha256
 	tar -xf $(DATA_TAR)
@@ -132,7 +132,7 @@ data:
 
 # ---- download, download-methylation, prep: the long way to get the data.
 # Only needed to rebuild data/ from the public sources (R and Python,
-# about 10 GB; see README, "Data"). The R packages are installed with
+# about 10 GB; see docs/reproduce.md, "Data"). The R packages are installed with
 # `Rscript prep/00_setup_r.R`. Run the three targets in this order:
 #   make download              the raw data except methylation
 #   make download-methylation  the methylation files of TCGA-LUAD

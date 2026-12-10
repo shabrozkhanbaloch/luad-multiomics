@@ -9,7 +9,7 @@ What this file is for
     for every fold and saves the risks; scripts/02_bootstrap.py turns the risks
     into concordance values with intervals.
 
-Words used here (the README has the full list)
+Words used here (docs/methods.md has the full list)
     block     one kind of data about a patient: clinical, rna (expression),
               mutation or methylation.
     arm       a way of using the blocks: one block alone ("rna"), a block added

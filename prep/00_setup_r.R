@@ -79,8 +79,8 @@ message("  Bioconductor ", as.character(BiocManager::version()))
 # ---- 2. CRAN packages ------------------------------------------------------
 message("\n[2/4] CRAN packages")
 # The note beside each package says what it is for.
-# This list was carried over from the earlier project (README, "Things to
-# know"), where R was also used for modelling. The prep/ scripts of this
+# This list was carried over from the earlier project (docs/methods.md, "Notes on the
+# methods"), where R was also used for modelling. The prep/ scripts of this
 # repository load only yaml, arrow, data.table, readxl and digest from it;
 # the models of this project are fitted in Python.
 cran_pkgs <- c(

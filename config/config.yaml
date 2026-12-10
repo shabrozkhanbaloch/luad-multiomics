@@ -5,7 +5,7 @@
 #
 # The analysis plan (blocks, models, arms, scenarios, contrasts) is fixed here
 # before anything is run. Adding to it afterwards is a change of plan and
-# should be recorded in README.md, not done quietly.
+# should be recorded in docs/methods.md, not done quietly.
 #
 # How to read this file. It is written in YAML: `key: value` is a setting,
 # indentation groups settings into sections, [a, b] is a list, and
@@ -320,7 +320,7 @@ cytoscape:
 # Everything above this line was fixed before the analysis was run. The two
 # items below were added on 24 November 2026, after the results were known.
 # They describe and explore; they add no contrast and change no number above.
-# README.md, section "Added after the first run", records why.
+# docs/methods.md, section "Added after the first run", records why.
 added_after_first_run:
   # Step 10: Kaplan-Meier curves of patients grouped by predicted risk.
   survival_curves:

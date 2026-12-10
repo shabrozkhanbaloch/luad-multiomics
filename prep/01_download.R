@@ -38,7 +38,7 @@
 #
 # How heavy
 #   It needs the internet and the R packages of prep/00_setup_r.R. The MC3
-#   file alone is about 1 GB. The README gives about 10 GB for the download
+#   file alone is about 1 GB. docs/reproduce.md gives about 10 GB for the download
 #   and the preparation together.
 #
 # How to run (from the project folder)

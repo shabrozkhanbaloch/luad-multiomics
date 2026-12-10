@@ -17,7 +17,7 @@ What this file itself provides
     ROOT           the folder of the repository, so every path can be written from it
     load_config    read the one configuration file, config/config.yaml
 
-The vocabulary (block, arm, scenario, contrast) is explained in README.md.
+The vocabulary (block, arm, scenario, contrast) is explained in docs/methods.md.
 """
 from pathlib import Path
 

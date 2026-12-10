@@ -48,7 +48,7 @@ Writes, with one row per patient (12-character patient barcode)
 How to run (from the project folder, with the project's Python)
     .venv/bin/python prep/04_preprocess_mutation.py
 
-The README states that this step was rerun in this repository and
+docs/reproduce.md states that this step was rerun in this repository and
 reproduced the files in data/processed exactly.
 
 Why the gene block is aggregated at all
