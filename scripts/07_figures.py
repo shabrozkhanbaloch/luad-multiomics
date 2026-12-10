@@ -11,8 +11,13 @@ What it is for
     Colour is used for one thing per figure. The model family (penalised Cox,
     random survival forest) is always a panel, never a colour. Integration
     methods keep one colour and one marker shape everywhere: early fusion a
-    blue circle, late fusion an orange square, MOFA a green diamond. A filled
-    marker means the 95% interval excludes zero.
+    blue circle, late fusion a vermillion square, MOFA a green diamond. A filled
+    marker means the 95% interval excludes zero. The colours are the
+    Okabe-Ito palette, as in the Bacteroidota project's figures.
+
+    Format follows Nature's figure guide: 183 mm wide (two columns) or 89 mm
+    (one column), Arial 5 to 8 pt, bold lowercase panel letters, a vector PDF
+    with editable text beside every 300 dpi PNG.
 
 What it reads
     results/tables/        the tables of the earlier steps (arms, contrasts, external,
@@ -28,6 +33,7 @@ What it writes
     results/figures/fig1_workflow.svg    the workflow diagram, and a PDF of it where
                                          Chrome or Chromium is installed to convert it
     results/figures/figS_*               the cohort flow and the overall-survival contrasts
+    results/figures/fig0_overview.*      the four-panel overview at the top of README.md
     results/source_data/                 the numbers behind every panel, one CSV per panel
 
 How long it takes
@@ -56,20 +62,33 @@ from luad.biology import SHORT_TERMS  # noqa: E402
 from luad.data import cohort_flow, load_cohort  # noqa: E402
 from luad.models import MODEL_LABELS  # noqa: E402
 
-# Text colours, from darkest to lightest, then the grid and axis greys.
+# Text colours, from darkest to lightest, then the grid and the grey used for
+# reference lines and marks that are not the point of a panel.
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#898781"
-GRID, AXIS = "#e1e0d9", "#c3c2b7"
+GRID, AXIS = "#e4e3df", "#b8b7b0"
+# The Okabe-Ito palette (Okabe and Ito 2008; Wong, Nature Methods 2011), which
+# stays distinct under the common forms of colour-vision deficiency. The same
+# palette is used by the figures of the Bacteroidota hybrid-assembly project.
+BLUE, VERMILLION, GREEN = "#0072B2", "#D55E00", "#009E73"
+ORANGE, SKY, PURPLE = "#E69F00", "#56B4E9", "#CC79A7"
 # One colour per integration method, the same in every figure.
-BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
-METHOD = {"early": BLUE, "late": ORANGE, "mofa": AQUA, "clinical+rna": INK2}
+METHOD = {"early": BLUE, "late": VERMILLION, "mofa": GREEN, "clinical+rna": INK2}
+# Light fills and rings of three palette colours, for the boxes of diagrams.
+TINT = {"blue": "#e6f1f8", "vermillion": "#fbeee6", "green": "#e6f5f0"}
+RING = {"blue": "#7fb8d8", "vermillion": "#eaae80", "green": "#7fcfb8"}
+# One colour per gene list, the same as the network pictures of steps 4 and 4b.
+LIST_COLOUR = {"prognostic_risk": VERMILLION, "prognostic_protective": BLUE, "model": GREEN,
+               "factor": PURPLE, "proliferation": ORANGE, "several": INK}
+# The thin dark outline drawn around filled marks (bars, filled markers).
+EDGE = {"edgecolor": INK, "linewidth": 0.4}
 # Each method also keeps one marker shape, so a figure reads without colour
 # (greyscale print, colour-vision deficiency). Sizes are scaled to look equal.
 MARK = {"early": "o", "late": "s", "mofa": "D", "clinical+rna": "^"}
 MSCALE = {"o": 1.0, "s": 0.88, "D": 0.84, "^": 1.05}
 # Colour scales for the heatmaps: SEQ for a share (white to dark blue), DIV for
 # a signed number (blue below zero, red above).
-SEQ = LinearSegmentedColormap.from_list("seq", ["#ffffff", "#cde2fb", "#6da7ec", "#256abf", "#0d366b"])
-DIV = LinearSegmentedColormap.from_list("div", ["#256abf", "#9ec5f4", "#f0efec", "#f0a3a2", "#d03b3b"])
+SEQ = LinearSegmentedColormap.from_list("seq", ["#ffffff", "#d4e9f6", "#56B4E9", "#0072B2", "#003a5c"])
+DIV = LinearSegmentedColormap.from_list("div", ["#0072B2", "#93c6e6", "#f4f4f2", "#efb68e", "#D55E00"])
 
 # The names in the tables (arm, scenario, part of the plan) and the words a
 # figure shows for them.
@@ -84,7 +103,9 @@ SCEN = {"full": "nothing missing", "no_rna": "no expression",
 PART = {"prediction": "Part 1. Does a block add to clinical?",
         "integration": "Part 2. Integration methods, nothing missing",
         "missing": "Part 2. A block missing at test time"}
-W = 7.2  # inches: a double-column figure
+# Nature's figure widths: 183 mm for two columns, 89 mm for one.
+MM = 1 / 25.4
+W, W1 = 183 * MM, 89 * MM
 
 
 def style() -> None:
@@ -98,12 +119,14 @@ def style() -> None:
         "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
         "font.size": 7, "axes.titlesize": 7, "axes.labelsize": 7,
         "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5,
-        "axes.linewidth": 0.6, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
-        "xtick.color": INK2, "ytick.color": INK2, "text.color": INK,
-        "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+        "axes.linewidth": 0.5, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+        "xtick.color": INK2, "ytick.color": INK2, "xtick.labelcolor": INK, "ytick.labelcolor": INK,
+        "text.color": INK,
+        "xtick.major.width": 0.5, "ytick.major.width": 0.5,
         "xtick.major.size": 2.5, "ytick.major.size": 0,
         "axes.spines.top": False, "axes.spines.right": False,
-        "axes.grid": True, "axes.grid.axis": "x", "grid.color": GRID, "grid.linewidth": 0.5,
+        "axes.grid": True, "axes.grid.axis": "x", "grid.color": GRID, "grid.linewidth": 0.4,
+        "lines.solid_capstyle": "butt", "svg.hashsalt": "luad",
         "axes.axisbelow": True, "legend.frameon": False,
         "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
         "pdf.fonttype": 42, "svg.fonttype": "none",
@@ -179,7 +202,7 @@ def panel(ax, letter: str, title: str) -> None:
     """
     # The title starts with spaces to leave room for the letter, which is
     # drawn separately because it is a larger font.
-    ax.set_title(f"      {title}" if letter else title, loc="left", fontweight="bold", color=INK, pad=6)
+    ax.set_title(f"     {title}" if letter else title, loc="left", color=INK, pad=6)
     if letter:
         ax.annotate(letter, (0, 1), xycoords="axes fraction", xytext=(0, 6), textcoords="offset points",
                     fontsize=8, fontweight="bold", color=INK, va="baseline", ha="left")
@@ -222,9 +245,11 @@ def interval(ax, x, lo, hi, y, colour, resolved=True, ms=4.5, lw=1.4, marker="o"
         ms, lw    marker size and line width
         marker    the marker shape; its size is scaled by MSCALE to look equal
     """
-    ax.plot([lo, hi], [y, y], color=colour, lw=lw, solid_capstyle="round", zorder=3)
-    ax.plot(x, y, marker, ms=ms * MSCALE[marker], mfc=colour if resolved else "white", mec=colour,
-            mew=1.1, zorder=4)
+    ax.plot([lo, hi], [y, y], color=colour, lw=lw, zorder=3)
+    # A filled marker gets the thin dark outline of every filled mark; an open
+    # one is white with a ring in the colour.
+    ax.plot(x, y, marker, ms=ms * MSCALE[marker], mfc=colour if resolved else "white",
+            mec=INK if resolved else colour, mew=0.5 if resolved else 1.1, zorder=4)
 
 
 # ---------------------------------------------------------------- figure 1: workflow (SVG)
@@ -277,8 +302,10 @@ def workflow_svg(figures, cfg, n: int, events: int) -> None:
 
     def band(y, text):
         """A small grey heading in capitals, at height y."""
+        # xml:space keeps the double spaces between the parts of the heading,
+        # which SVG would otherwise collapse into one.
         svg.append(f'<text x="40" y="{y}" font-size="11" font-weight="700" letter-spacing="1.2" '
-                   f'fill="{MUTED}">{text}</text>')
+                   f'xml:space="preserve" fill="{MUTED}">{text}</text>')
 
     # The page: the opening tag, the arrow head, a white background, the title.
     # The height is a first guess here and is corrected at the end.
@@ -326,7 +353,7 @@ def workflow_svg(figures, cfg, n: int, events: int) -> None:
     box(X0, y, FULL, 62, f"Analysis cohort: {n} patients with an endpoint and all four blocks",
         [f"Primary endpoint: progression-free interval, censored at "
          f"{cfg['endpoint']['admin_censor_months']} months "
-         f"({events} events).  Sensitivity endpoint: overall survival."], fill="#f5f9fe", stroke="#9ec5f4")
+         f"({events} events).  Sensitivity endpoint: overall survival."], fill=TINT["blue"], stroke=RING["blue"])
     y += 62
 
     # ---- band 2: cross-validation, with three cards inside one wide box
@@ -359,15 +386,15 @@ def workflow_svg(figures, cfg, n: int, events: int) -> None:
     part_width = 333
     box(X0, y, part_width, 134, "Part 1. Prediction",
         ["Does expression, mutation or", "methylation add to clinical covariates?", "",
-         "Clinical + block against clinical"], fill="#f5f9fe", stroke="#9ec5f4", step="01-02")
+         "Clinical + block against clinical"], fill=TINT["blue"], stroke=RING["blue"], step="01-02")
     box(X0 + part_width + 20, y, part_width, 134, "Part 2. Integration",
         ["Early, late or MOFA: which is best,", "and which survives a missing block?", "",
          "External: 3 GEO cohorts, where", "mutation and methylation are absent"],
-        fill="#fef6f2", stroke="#f4b79f", step="01-03")
+        fill=TINT["vermillion"], stroke=RING["vermillion"], step="01-03")
     box(X0 + 2 * (part_width + 20), y, part_width + 1, 134, "Part 3. Biology",
         ["Which genes and factors are behind", "the models?", "",
          "MOFA factors, gene lists, STRING", "network, modules, Cytoscape"],
-        fill="#f1faf6", stroke="#9bd9c0", step="04-04b")
+        fill=TINT["green"], stroke=RING["green"], step="04-04b")
     y += 134
 
     # ---- band 5: checks and report
@@ -376,7 +403,7 @@ def workflow_svg(figures, cfg, n: int, events: int) -> None:
         ["Positive controls  ·  leakage and shuffled outcome  ·  block width sweep  ·  metric agreement"],
         step="05_checks")
     box(746, y, 334, 66, "Report",
-        ["RESULTS.md and figures, from the tables"], step="06-07")
+        ["RESULTS.md, figures and cohort table"], step="06-08")
     y += 66 + 28
 
     # Now the true height is known: put it into the opening tag (piece 0) and
@@ -409,26 +436,27 @@ def fig_flow(figures, cfg) -> None:
     source("figS_cohort_flow", a=flow)
     n_rows = len(flow)
     # A blank page with its own coordinates: one unit down per box.
-    fig, ax = plt.subplots(figsize=(4.6, 0.62 * n_rows + 0.5))
+    fig, ax = plt.subplots(figsize=(W1, 0.5 * n_rows + 0.3))
     ax.axis("off")
     ax.set_xlim(0, 10.4)
     ax.set_ylim(-n_rows + 0.35, 0.65)
     for i, row in enumerate(flow.itertuples()):
         last = i == n_rows - 1
         # The box, tinted blue for the final cohort, with its two lines of text.
-        ax.add_patch(plt.Rectangle((0.2, -i - 0.3), 6.0, 0.6, fc="#f5f9fe" if last else "white",
-                                   ec="#9ec5f4" if last else AXIS, lw=0.8))
-        label = "Analysis cohort: all four blocks" if last else (row.step[0].upper() + row.step[1:])
-        ax.text(0.4, -i + 0.09, label, va="center", fontsize=6.5, color=INK2)
-        ax.text(0.4, -i - 0.13, f"n = {row.patients}", va="center", fontsize=7, fontweight="bold", color=INK)
+        ax.add_patch(plt.Rectangle((0.2, -i - 0.3), 6.0, 0.6, fc=TINT["blue"] if last else "white",
+                                   ec=BLUE if last else INK2, lw=0.5))
+        label = ("Analysis cohort: all four blocks" if last
+                 else "TCGA-LUAD, usable PFI endpoint" if i == 0 else row.step[0].upper() + row.step[1:])
+        ax.text(0.4, -i + 0.1, label, va="center", fontsize=5.5, color=INK)
+        ax.text(0.4, -i - 0.13, f"n = {row.patients}", va="center", fontsize=6.5, fontweight="bold", color=INK)
         if i:
             # The arrow down from the box above, and a side branch that says
             # how many patients were removed (grey when it is none).
             ax.annotate("", (3.0, -i + 0.3), (3.0, -i + 0.7),
-                        arrowprops={"arrowstyle": "-|>", "color": MUTED, "lw": 0.8})
-            ax.plot([3.0, 6.6], [-i + 0.5, -i + 0.5], color=MUTED, lw=0.8)
+                        arrowprops={"arrowstyle": "-|>", "color": INK2, "lw": 0.5})
+            ax.plot([3.0, 6.6], [-i + 0.5, -i + 0.5], color=INK2, lw=0.5)
             what = row.step.replace("with ", "")
-            ax.text(6.75, -i + 0.5, f"{row.excluded} without {what}", va="center", fontsize=6.5,
+            ax.text(6.75, -i + 0.5, f"{row.excluded} without {what}", va="center", fontsize=5.5,
                     color=INK2 if row.excluded else MUTED)
     save(fig, figures, "figS_cohort_flow")
 
@@ -478,7 +506,8 @@ def fig_prediction(tables, figures, endpoint: str) -> None:
         ax.set_xlabel("Uno's C (95% interval)")
         panel(ax, "ab"[list(MODEL_LABELS).index(model)], label)
         # The words "chance" and "clinical" under their lines, below the last row.
-        ax.text(0.5, ticks[-1] - 0.95, "chance", ha="center", va="top", fontsize=6.5, color=MUTED)
+        ax.text(0.5, ticks[-1] - 0.95, "chance", ha="center", va="top", fontsize=6.5, color=INK2,
+                bbox={"fc": "white", "ec": "none", "pad": 1})
         ax.text(clinical_c, ticks[-1] - 0.95, "clinical", ha="center", va="top", fontsize=6.5, color=INK2,
                 bbox={"fc": "white", "ec": "none", "pad": 1})
         ax.set_ylim(ticks[-1] - 1.7, 0.7)
@@ -530,10 +559,9 @@ def fig_integration(tables, figures, cfg, endpoint: str) -> None:
         for method, shift in offsets.items():
             for i, scenario in enumerate(scenarios):
                 row = rows_of_model.loc[method if scenario == "full" else f"{method}@{scenario}"]
-                ax.plot([i + shift, i + shift], [row.ci_low, row.ci_high], color=METHOD[method], lw=1.2,
-                        solid_capstyle="round")
+                ax.plot([i + shift, i + shift], [row.ci_low, row.ci_high], color=METHOD[method], lw=1.2)
                 ax.plot(i + shift, row.c_index, MARK[method], ms=4.5 * MSCALE[MARK[method]],
-                        color=METHOD[method], mec="white", mew=0.6, zorder=4)
+                        color=METHOD[method], mec=INK, mew=0.5, zorder=4)
         ax.set_xticks(range(len(scenarios)), [SCEN[s].replace(" ", "\n") for s in scenarios], fontsize=6.5)
         ax.set_xlim(-0.55, len(scenarios) - 0.45)
         ax.tick_params(axis="x", length=0)
@@ -565,9 +593,10 @@ def fig_integration(tables, figures, cfg, endpoint: str) -> None:
     # One legend for the whole figure, under the panels: the three methods,
     # then what a filled and an open marker mean.
     handles = [Line2D([], [], marker=MARK[m], ls="-", color=METHOD[m], ms=4.5 * MSCALE[MARK[m]], lw=1.2,
-                      label=ARM[m])
+                      mec=INK, mew=0.5, label=ARM[m])
                for m in offsets]
-    handles += [Line2D([], [], marker="o", ls="", mfc=INK2, mec=INK2, ms=4.5, label="interval excludes zero"),
+    handles += [Line2D([], [], marker="o", ls="", mfc=INK2, mec=INK, mew=0.5, ms=4.5,
+                       label="interval excludes zero"),
                 Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=4.5, label="not resolved")]
     fig.legend(handles=handles, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.035), columnspacing=1.6)
     fig.tight_layout(w_pad=2, h_pad=1.6)
@@ -662,6 +691,11 @@ def fig_external(tables, figures) -> None:
                                           & (contrasts["endpoint"] == cell.endpoint)].set_index("a")
             for k, arm in enumerate(order):
                 row = contrasts_of_cell.loc[arm]
+                if row.difference == row.ci_low == row.ci_high == 0:
+                    # The penalised Cox model kept no expression feature, so
+                    # this arm made the same predictions as the clinical model.
+                    ax.text(0.012, -k, "same as clinical", va="center", ha="left", fontsize=5.5, color=INK2)
+                    continue
                 interval(ax, row.difference, row.ci_low, row.ci_high, -k, METHOD[split(arm)[0]],
                          row.verdict != "not resolved", ms=4, lw=1.2, marker=MARK[split(arm)[0]])
             ax.set_yticks(range(0, -len(order), -1), tick_labels)
@@ -680,7 +714,8 @@ def fig_external(tables, figures) -> None:
     fig.supxlabel("Difference in Uno's C against the clinical model (95% interval)", fontsize=7, color=INK2,
                   y=0.075)
     # The legend: what a filled and an open marker mean.
-    handles = [Line2D([], [], marker="o", ls="", mfc=INK2, mec=INK2, ms=4.5, label="interval excludes zero"),
+    handles = [Line2D([], [], marker="o", ls="", mfc=INK2, mec=INK, mew=0.5, ms=4.5,
+                      label="interval excludes zero"),
                Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=4.5, label="not resolved")]
     fig.legend(handles=handles, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.03))
     fig.tight_layout(w_pad=0.6, h_pad=0.8, rect=(0, 0.06, 0.985, 1))
@@ -749,7 +784,7 @@ def fig_factors(tables, figures) -> None:
     ax = axes[1]
     y = np.arange(len(factors))
     associated = factors["cox_z"].abs() > 2
-    ax.barh(y, factors["cox_z"], height=0.62, color=[BLUE if h else AXIS for h in associated])
+    ax.barh(y, factors["cox_z"], height=0.62, color=[BLUE if h else GRID for h in associated], **EDGE)
     for v in (-2, 2):
         ax.axvline(v, color=MUTED, lw=0.7, ls=(0, (1, 2)))
     ax.axvline(0, color=INK, lw=0.8)
@@ -836,9 +871,9 @@ def fig_biology(tables, figures) -> None:
     rng = np.random.default_rng(0)
     for i, (group, _) in enumerate(order):
         degrees = centrality.loc[centrality["group"] == group, "Degree"].to_numpy()
-        ax.plot(degrees, -i + rng.uniform(-0.2, 0.2, len(degrees)), "o", ms=3, color=BLUE, alpha=0.55,
-                mec="none")
-        ax.plot([np.median(degrees)] * 2, [-i - 0.33, -i + 0.33], color=INK, lw=1.6, solid_capstyle="round")
+        ax.plot(degrees, -i + rng.uniform(-0.2, 0.2, len(degrees)), "o", ms=3, color=LIST_COLOUR[group],
+                alpha=0.8, mec=INK, mew=0.3)
+        ax.plot([np.median(degrees)] * 2, [-i - 0.33, -i + 0.33], color=INK, lw=1.4)
     # Row labels: the list and, in brackets, its number of genes in the network.
     ax.set_yticks(range(0, -len(order), -1),
                   [f"{label}  ({int((centrality['group'] == group).sum())})" for group, label in order])
@@ -856,9 +891,9 @@ def fig_biology(tables, figures) -> None:
         is written above its dot and the expected number below its dot.
         """
         for i, (label, observed, expected) in enumerate(rows):
-            ax.plot([expected, observed], [-i, -i], color=AXIS, lw=2, solid_capstyle="round", zorder=2)
+            ax.plot([expected, observed], [-i, -i], color=AXIS, lw=1.6, zorder=2)
             ax.plot(expected, -i, "o", ms=5.5, mfc="white", mec=INK2, mew=1.1, zorder=3)
-            ax.plot(observed, -i, "o", ms=5.5, color=BLUE, zorder=4)
+            ax.plot(observed, -i, "o", ms=5.5, color=BLUE, mec=INK, mew=0.5, zorder=4)
             ax.annotate(f"{observed:.0f}", (observed, -i), xytext=(0, 7), textcoords="offset points",
                         ha="center", fontsize=6.5, fontweight="bold", color=INK)
             ax.annotate(f"{expected:.0f}" if expected >= 10 else f"{expected:.1f}", (expected, -i),
@@ -887,7 +922,7 @@ def fig_biology(tables, figures) -> None:
     ax.set_xlim(-25, 470)
 
     # The legend for c and d, under the figure.
-    handles = [Line2D([], [], marker="o", ls="", color=BLUE, ms=5.5, label="observed"),
+    handles = [Line2D([], [], marker="o", ls="", color=BLUE, mec=INK, mew=0.5, ms=5.5, label="observed"),
                Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=5.5, label="expected by chance")]
     fig.legend(handles=handles, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.03))
     fig.tight_layout(w_pad=1.5, h_pad=1.8)
@@ -929,10 +964,10 @@ def fig_checks(tables, figures, endpoint: str) -> None:
     # so the figure is the same on every run.
     rng = np.random.default_rng(0)
     ax.axvline(0.5, color=INK, lw=0.8)      # chance
-    for i, (column, colour) in enumerate((("uno_c_real", BLUE), ("uno_c_perm", MUTED))):
+    for i, (column, colour) in enumerate((("uno_c_real", BLUE), ("uno_c_perm", AXIS))):
         scores = both[column].to_numpy()
-        ax.plot(scores, -i + rng.uniform(-0.18, 0.18, len(scores)), "o", ms=4, color=colour, alpha=0.75,
-                mec="white", mew=0.4)
+        ax.plot(scores, -i + rng.uniform(-0.18, 0.18, len(scores)), "o", ms=4, color=colour, alpha=0.85,
+                mec=INK, mew=0.4)
     ax.set_yticks([0, -1], ["Real\noutcome", "Shuffled\noutcome"])
     ax.set_ylim(-1.6, 0.6)
     ax.set_xlim(0.46, 0.63)
@@ -949,18 +984,18 @@ def fig_checks(tables, figures, endpoint: str) -> None:
     styles = {"coxnet": "-", "rsf": (0, (4, 2))}
     for (model, arm), line_rows in sweep.groupby(["model", "arm"], sort=False):
         line_rows = line_rows.sort_values("k")
-        ax.plot(range(len(widths)), line_rows["minus_clinical"], ls=styles[model], lw=1.5, marker=MARK[arm],
+        ax.plot(range(len(widths)), line_rows["minus_clinical"], ls=styles[model], lw=1.2, marker=MARK[arm],
                 ms=4 * MSCALE[MARK[arm]],
-                color=METHOD[arm], mec="white", mew=0.5)
+                color=METHOD[arm], mec=INK, mew=0.4)
     ax.set_xticks(range(len(widths)), [f"{k:,}" for k in widths])
     ax.set_xlim(-0.25, len(widths) - 0.75)
     ax.set_ylim(-0.05, 0.03)
     ax.set_xlabel("Features per omics block (fixed)")
     ax.set_ylabel("Uno's C minus clinical")
     # The legend of panel b: the two arms, then the two line styles.
-    handles = [Line2D([], [], color=METHOD["clinical+rna"], lw=1.5, marker=MARK["clinical+rna"], ms=4,
-                      mec="white", mew=0.5, label="Clinical + expression"),
-               Line2D([], [], color=METHOD["early"], lw=1.5, marker=MARK["early"], ms=4, mec="white", mew=0.5,
+    handles = [Line2D([], [], color=METHOD["clinical+rna"], lw=1.2, marker=MARK["clinical+rna"], ms=4,
+                      mec=INK, mew=0.4, label="Clinical + expression"),
+               Line2D([], [], color=METHOD["early"], lw=1.2, marker=MARK["early"], ms=4, mec=INK, mew=0.4,
                       label="Early fusion"),
                Line2D([], [], color=INK2, lw=1.2, ls="-", label="Cox"),
                Line2D([], [], color=INK2, lw=1.2, ls=(0, (4, 2)), label="Forest")]
@@ -1003,9 +1038,18 @@ def fig_checks(tables, figures, endpoint: str) -> None:
 
 # ---------------------------------------------------------------- added after the first run
 
-# Three ordered groups get three steps of one colour, light to dark, and three
-# line styles, so the groups can be told apart without colour.
-RISK_GROUPS = {"low": ("#6da7ec", "-"), "middle": ("#256abf", (0, (5, 2))), "high": ("#0d366b", (0, (1, 1.5)))}
+# Three ordered groups: blue, orange, vermillion from low to high risk, and
+# three line styles, so the groups can be told apart without colour.
+RISK_GROUPS = {"low": (BLUE, "-"), "middle": (ORANGE, (0, (5, 2))), "high": (VERMILLION, (0, (1, 1.2)))}
+
+
+def p_text(p: float) -> str:
+    """A P value as journals print it: "P = 0.0006", or "P = 5 × 10⁻⁶" below 0.001."""
+    if p >= 0.001:
+        return f"$P$ = {p:.1g}"
+    mantissa, exponent = f"{p:.0e}".split("e")
+    return f"$P$ = {mantissa} × 10$^{{{int(exponent)}}}$"
+
 
 
 def fig_survival(tables, figures, cfg, endpoint: str) -> None:
@@ -1024,7 +1068,7 @@ def fig_survival(tables, figures, cfg, endpoint: str) -> None:
     ticks = list(range(0, horizon + 1, 12))
     outcome = "Progression-free" if endpoint == "pfi" else "Alive"
 
-    fig, axes = plt.subplots(len(MODEL_LABELS), len(arms), figsize=(W, 5.9), sharex=True, sharey=True)
+    fig, axes = plt.subplots(len(MODEL_LABELS), len(arms), figsize=(W, 5.3), sharex=True, sharey=True)
     for i, (model, model_label) in enumerate(MODEL_LABELS.items()):
         for j, arm in enumerate(arms):
             ax = axes[i, j]
@@ -1035,7 +1079,7 @@ def fig_survival(tables, figures, cfg, endpoint: str) -> None:
                 # A Kaplan-Meier curve is a staircase that starts at 1 at time 0.
                 months = np.concatenate([[0.0], curve["months"].to_numpy()])
                 event_free = np.concatenate([[1.0], curve["event_free"].to_numpy()])
-                ax.step(months, event_free, where="post", color=colour, ls=line_style, lw=1.4)
+                ax.step(months, event_free, where="post", color=colour, ls=line_style, lw=1.2)
                 curve_ends[name] = event_free[-1]
                 # Patients still at risk at each tick, in a row under the axis.
                 at_risk = [int((curve["at_risk"][curve["months"] >= t]).max()) if (curve["months"] >= t).any()
@@ -1052,12 +1096,12 @@ def fig_survival(tables, figures, cfg, endpoint: str) -> None:
             # pushed apart where two curves end close together.
             label_y = None
             for name, end in sorted(curve_ends.items(), key=lambda item: -item[1]):
-                label_y = end if label_y is None else min(end, label_y - 0.055)
+                label_y = end if label_y is None else min(end, label_y - 0.075)
                 ax.text(horizon + 1, label_y, name, va="center", ha="left", fontsize=6.5, color=INK2)
             # The log-rank test across the three groups, as a description.
             p_value = groups[(groups["model"] == model) & (groups["arm"] == arm)]["logrank_p"].iloc[0]
-            ax.text(0.03, 0.05, f"log-rank P = {p_value:.1g}", transform=ax.transAxes, fontsize=6.5,
-                    color=INK2)
+            ax.text(0.03, 0.05, f"log-rank {p_text(p_value)}", transform=ax.transAxes, fontsize=6.5,
+                    color=INK)
             ax.set_xlim(0, horizon + 9)
             ax.set_ylim(0, 1.02)
             ax.set_xticks(ticks)
@@ -1069,7 +1113,7 @@ def fig_survival(tables, figures, cfg, endpoint: str) -> None:
             if j == 0:
                 ax.set_ylabel(f"{outcome} (share of patients)")
             panel(ax, "abcd"[i * len(arms) + j], f"{model_label}: {ARM[arm]}")
-    fig.tight_layout(w_pad=2.5, h_pad=5.0)
+    fig.tight_layout(w_pad=2.5, h_pad=2.6)
     source(f"fig9_survival_{endpoint}", abcd=curves, summary=groups)
     save(fig, figures, f"fig9_survival_{endpoint}")
 
@@ -1118,7 +1162,7 @@ def fig_factor_biology(tables, figures, cfg) -> None:
     ax.axvline(0, color=INK, lw=0.8)
     positions = np.arange(len(outcome))
     beyond = outcome["cox_z"].abs() > 2
-    ax.barh(positions, outcome["cox_z"], height=0.62, color=[BLUE if b else AXIS for b in beyond])
+    ax.barh(positions, outcome["cox_z"], height=0.62, color=[BLUE if b else GRID for b in beyond], **EDGE)
     wrapped = {"nothing": "Nothing removed",
                "Cell cycle and proliferation": "Proliferation removed",
                "Mutation burden": "Mutation burden removed",
@@ -1139,6 +1183,122 @@ def fig_factor_biology(tables, figures, cfg) -> None:
     save(fig, figures, "fig10_factor_biology")
 
 
+def fig_overview(tables, figures, n: int, events: int) -> None:
+    """The overview at the top of README.md: the study and its answer in four panels.
+
+    Panel a: the data, as a diagram. Panel b: Uno's C of clinical covariates,
+    of clinical plus each omics block and of early fusion (penalised Cox).
+    Panel c: Uno's C of the three integration methods when nothing or one
+    block is missing (penalised Cox), with the clinical model as a dotted
+    line. Panel d: in the external cohorts, in how many of the cohort,
+    endpoint and model cells each method is better than, not resolved
+    against, or worse than the clinical model. Every number is read from the
+    tables; nothing here is new.
+
+    Arguments
+        tables   folder of the result tables
+        figures  the folder to write into
+        n        patients in the analysis cohort
+        events   progression events among them
+    """
+    arms = pd.read_csv(tables / "arms_pfi.csv")
+    cox = arms[(arms["metric"] == "uno_c") & (arms["model"] == "coxnet")].set_index("arm")
+    clinical = cox.loc["clinical", "c_index"]
+    fig, axes = plt.subplots(1, 4, figsize=(W, 2.35), gridspec_kw={"width_ratios": [0.95, 1.15, 1.1, 1.05]})
+
+    # ---- a: the data -------------------------------------------------------
+    ax = axes[0]
+    ax.set_axis_off()
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    blocks = [("Clinical", "stage, age, sex, smoking", INK2, "#f1f0ed"),
+              ("Expression", "19,499 genes", BLUE, TINT["blue"]),
+              ("Mutation", "driver genes, burden", VERMILLION, TINT["vermillion"]),
+              ("Methylation", "450k DNA marks", GREEN, TINT["green"])]
+    for i, (name, detail, ring, fill) in enumerate(blocks):
+        y = 0.70 - i * 0.19
+        ax.add_patch(plt.Rectangle((0.02, y), 0.96, 0.155, facecolor=fill, edgecolor=ring, lw=0.6))
+        ax.text(0.07, y + 0.105, name, fontsize=6.5, fontweight="bold", color=INK, va="center")
+        ax.text(0.07, y + 0.045, detail, fontsize=5.5, color=INK2, va="center")
+    ax.text(0.02, 0.06, f"{n} patients, {events} progressed\nwithin 5 years", fontsize=6, color=INK, va="center")
+    panel(ax, "a", "Four kinds of data")
+
+    # ---- b: omics against clinical ----------------------------------------
+    ax = axes[1]
+    rows = [("clinical", "Clinical", INK, "o"), ("clinical+rna", "+ expression", INK2, "^"),
+            ("clinical+mutation", "+ mutation", INK2, "^"), ("clinical+methylation", "+ methylation", INK2, "^"),
+            ("early", "All four (early)", BLUE, "o")]
+    for k, (arm, _, colour, marker) in enumerate(rows):
+        r = cox.loc[arm]
+        interval(ax, r["c_index"], r["ci_low"], r["ci_high"], -k, colour, ms=4, lw=1.1, marker=marker)
+    ax.axvline(clinical, color=INK, lw=0.6, ls=":", zorder=1)
+    ax.set_yticks(-np.arange(len(rows)), [label for _, label, _, _ in rows])
+    ax.set_ylim(-len(rows) + 0.4, 0.6)
+    ax.set_xlim(0.52, 0.66)
+    ax.set_xticks([0.55, 0.60, 0.65])
+    ax.set_xlabel("Uno's C (0.5 = chance)")
+    ax.grid(axis="x")
+    panel(ax, "b", "Omics adds nothing to clinical")
+
+    # ---- c: a block missing at test time -----------------------------------
+    ax = axes[2]
+    scenarios = ["full", "no_rna", "no_methylation", "no_mutation"]
+    rows_c = []
+    for method in ("early", "late", "mofa"):
+        values = [cox.loc[method if s == "full" else f"{method}@{s}", "c_index"] for s in scenarios]
+        ax.plot(range(len(scenarios)), values, color=METHOD[method], lw=1.2, marker=MARK[method],
+                ms=4 * MSCALE[MARK[method]], mec=INK, mew=0.4, zorder=3)
+        # Each line is named at its right end instead of in a legend.
+        nudge = {"early": 0.0018, "late": -0.0018, "mofa": 0.0}[method]
+        ax.text(len(scenarios) - 0.8, values[-1] + nudge, ARM[method].replace(" fusion", ""),
+                fontsize=5.5, color=METHOD[method], va="center")
+        rows_c += [{"method": method, "scenario": s, "uno_c": v} for s, v in zip(scenarios, values)]
+    ax.axhline(clinical, color=INK, lw=0.6, ls=":", zorder=1)
+    ax.text(-0.25, clinical + 0.0008, "clinical alone", fontsize=5.5, color=INK2, va="bottom")
+    ax.set_xticks(range(len(scenarios)), ["none", "expr.", "meth.", "mut."])
+    ax.set_xlim(-0.3, len(scenarios) + 0.05)
+    ax.set_xlabel("Block missing at test time")
+    ax.set_ylabel("Uno's C")
+    ax.set_ylim(0.56, 0.62)
+    ax.grid(axis="y")
+    panel(ax, "c", "MOFA keeps working")
+
+    # ---- d: external cohorts ----------------------------------------------
+    ax = axes[3]
+    external = pd.read_csv(tables / "external_contrasts.csv")
+    external = external[(external["metric"] == "uno_c") & (external["b"] == "clinical")]
+    rows_d = [("late@geo", "Late fusion", "late"), ("mofa@geo", "MOFA", "mofa"),
+              ("early@geo", "Early fusion", "early")]
+    counts = []
+    for k, (arm, label, method) in enumerate(rows_d):
+        verdicts = external.loc[external["a"] == arm, "verdict"]
+        better, worse = int((verdicts == "a better").sum()), int((verdicts == "b better").sum())
+        total = len(verdicts)
+        counts.append({"method": method, "better": better, "not_resolved": total - better - worse,
+                       "worse": worse, "cells": total})
+        ax.barh(-k, better, color=METHOD[method], height=0.55, **EDGE)
+        ax.barh(-k, total - better - worse, left=better, color=GRID, height=0.55, **EDGE)
+        if worse:
+            ax.barh(-k, worse, left=total - worse, color=INK, height=0.55, **EDGE)
+        ax.text(better / 2, -k, f"{better}", fontsize=6, color="white", fontweight="bold",
+                ha="center", va="center")
+    ax.set_yticks(-np.arange(len(rows_d)), [label for _, label, _ in rows_d])
+    ax.set_xlim(0, counts[0]["cells"])
+    ax.set_xticks([0, 5, 10])
+    ax.set_ylim(-len(rows_d) + 0.4, 0.6)
+    ax.set_xlabel(f"Better than clinical, of {counts[0]['cells']}")
+    if all(c["worse"] == 0 for c in counts):
+        ax.text(counts[0]["cells"], 0.48, "none is ever worse", fontsize=5.5, color=INK2,
+                ha="right", va="bottom")
+    panel(ax, "d", "It helps in new patients")
+
+    fig.tight_layout(w_pad=1.4)
+    save(fig, figures, "fig0_overview")
+    source("fig0_overview",
+           b=cox.loc[[arm for arm, *_ in rows], ["c_index", "ci_low", "ci_high"]].reset_index(),
+           c=pd.DataFrame(rows_c), d=pd.DataFrame(counts))
+
+
 def main() -> int:
     """Draw every figure, in the order of the report.
 
@@ -1154,6 +1314,7 @@ def main() -> int:
     cohort = load_cohort(cfg, primary, verbose=False)
     workflow_svg(figures, cfg, cohort.n, int(cohort.y["event"].sum()))
     fig_flow(figures, cfg)
+    fig_overview(tables, figures, cohort.n, int(cohort.y["event"].sum()))
 
     # ---- the primary endpoint: Figures 2 to 7 and 9 --------------------------
     fig_prediction(tables, figures, primary)

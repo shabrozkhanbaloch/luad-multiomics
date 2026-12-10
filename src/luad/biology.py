@@ -495,7 +495,13 @@ def module_titles(G: nx.Graph, modules: pd.DataFrame, boxes: dict) -> dict[int, 
     for m in boxes:
         term = info.loc[m, "top_term"] if "top_term" in info.columns else None
         # An empty cell of the table is read back as NaN, which is not text.
+        size = f"({int(info.loc[m, 'genes'])} genes)"
         if not isinstance(term, str):
-            term = ", ".join(str(info.loc[m, "hub_genes"]).split(", ")[:2]) + ", ..."
-        out[m] = f"Module {m}: {SHORT_TERMS.get(term, term)}\n({int(info.loc[m, 'genes'])} genes)"
+            # No enriched term: the module is named after its first two hub
+            # genes, on a line of their own so that neighbouring titles of
+            # small modules do not run into each other.
+            hubs = ", ".join(str(info.loc[m, "hub_genes"]).split(", ")[:2])
+            out[m] = f"Module {m}\n{hubs}\n{size}"
+            continue
+        out[m] = f"Module {m}: {SHORT_TERMS.get(term, term)}\n{size}"
     return out

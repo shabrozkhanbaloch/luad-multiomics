@@ -289,7 +289,7 @@ def section_biology(tables: Path) -> str:
             "Topology statistics computed by Cytoscape itself in step 4b; top 15 by degree.\n",
             md_table(centrality.head(15), ".3g") if centrality is not None else NOT_RUN, ""]
     out += ["Figures drawn by Cytoscape: `results/figures/network_cytoscape_lists.png` (colour: "
-            "gene list) and `network_cytoscape_coxz.png` (colour: Cox z, blue protective to red "
+            "gene list) and `network_cytoscape_coxz.png` (colour: Cox z, blue protective to vermillion "
             "risk). To explore: open `results/network/network.cys` in Cytoscape.\n"]
     return "\n".join(out)
 

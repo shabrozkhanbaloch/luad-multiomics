@@ -1,0 +1,13 @@
+method,scenario,uno_c
+early,full,0.5752927335342615
+early,no_rna,0.5817233171100041
+early,no_methylation,0.5842678468543478
+early,no_mutation,0.5786346196758282
+late,full,0.5713672967138401
+late,no_rna,0.5902598388670256
+late,no_methylation,0.5797995922770256
+late,no_mutation,0.5761908768320376
+mofa,full,0.6107976058055176
+mofa,no_rna,0.60738974317854
+mofa,no_methylation,0.6098087355136621
+mofa,no_mutation,0.6107227772570651

@@ -58,11 +58,11 @@ import py4cytoscape as p4c
 
 from luad import biology as B
 
-# Checked for colour-vision deficiency over every pair (worst pair 9.1 in OKLab
-# x100 under protanopia; 8 is the target). Each list also has its own node
-# shape, so the figure does not depend on colour.
-GROUP_COLOURS = {"prognostic_risk": "#C2541C", "prognostic_protective": "#2A78D6",
-                 "model": "#1BAF7A", "factor": "#B04A9A", "proliferation": "#EDA100",
+# The Okabe-Ito palette, chosen to stay distinct under colour-vision
+# deficiency and shared with the figures of steps 4 and 7. Each list also has
+# its own node shape, so the figure does not depend on colour.
+GROUP_COLOURS = {"prognostic_risk": "#D55E00", "prognostic_protective": "#0072B2",
+                 "model": "#009E73", "factor": "#CC79A7", "proliferation": "#E69F00",
                  "several": "#0B0B0B"}
 GROUP_SHAPES = {"prognostic_risk": "ELLIPSE", "prognostic_protective": "DIAMOND",
                 "model": "ROUND_RECTANGLE", "factor": "TRIANGLE", "proliferation": "HEXAGON",
@@ -73,8 +73,8 @@ GROUP_LABELS = {"prognostic_risk": "Prognostic, higher risk",
                 "prognostic_protective": "Prognostic, protective",
                 "model": "Kept by the Cox model", "factor": "MOFA factor gene",
                 "proliferation": "Proliferation metagene", "several": "In more than one list"}
-COXZ_LEGEND = [("#2A78D6", "Cox z -5, protective"), ("#F2F2F2", "Cox z 0"),
-               ("#C2541C", "Cox z +5, higher risk")]
+COXZ_LEGEND = [("#0072B2", "Cox z -5, protective"), ("#F2F2F2", "Cox z 0"),
+               ("#D55E00", "Cox z +5, higher risk")]
 
 
 def ready() -> bool:
@@ -159,7 +159,7 @@ def make_styles() -> None:
     by_list = p4c.map_visual_property("node fill color", "group", "d",
                                       list(GROUP_COLOURS), list(GROUP_COLOURS.values()))
     by_z = p4c.map_visual_property("node fill color", "cox_z", "c", [-5.0, 0.0, 5.0],
-                                   ["#2A78D6", "#F2F2F2", "#C2541C"])
+                                   ["#0072B2", "#F2F2F2", "#D55E00"])
     shape = p4c.map_visual_property("node shape", "group", "d",
                                     list(GROUP_SHAPES), list(GROUP_SHAPES.values()))
     for name, extra in (("LUAD lists", [by_list, shape]), ("LUAD Cox z", [by_z])):
@@ -353,12 +353,21 @@ def main() -> int:
         png_path.unlink(missing_ok=True)
         # A fixed width in pixels: with a zoom factor the image size follows the
         # size of the Cytoscape window, so two machines give different figures.
-        p4c.export_image(str(png_path), type="PNG", units="pixels", width=3000, overwrite_file=True)
-        trim(png_path)
         # A vector copy for a manuscript: gene labels stay sharp at any size.
         pdf_path = figures / f"{stem}.pdf"
         pdf_path.unlink(missing_ok=True)
         p4c.export_image(str(pdf_path), type="PDF", overwrite_file=True)
+        try:
+            p4c.export_image(str(png_path), type="PNG", units="pixels", width=3000, overwrite_file=True)
+        except p4c.CyError:
+            # Some Cytoscape sessions refuse a width in pixels ("Couldn't
+            # parse value from: 3000.0"). The PNG is then made from the PDF
+            # at the same fixed width, so it still does not depend on the
+            # size of the Cytoscape window.
+            png_path.unlink(missing_ok=True)
+            subprocess.run(["pdftoppm", "-png", "-singlefile", "-scale-to-x", "3000", "-scale-to-y", "-1",
+                            str(pdf_path), str(png_path.with_suffix(""))], check=True)
+        trim(png_path)
         print(f"  wrote {png_path} and {pdf_path}")
 
     # ---- leave Cytoscape ready to explore, and save the session --------------

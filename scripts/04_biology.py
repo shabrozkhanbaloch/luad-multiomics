@@ -67,8 +67,9 @@ from luad.transforms import build_blocks, expressed_genes
 
 # One colour per gene list in results/figures/network.png. "factor" is used
 # for every MOFA factor list; "several" is a gene that is in more than one list.
-COLOURS = {"prognostic_risk": "#c2541c", "prognostic_protective": "#2a78d6",
-           "model": "#1baf7a", "factor": "#b04a9a", "proliferation": "#eda100",
+# The colours are the Okabe-Ito palette, the same as in the figures of step 7.
+COLOURS = {"prognostic_risk": "#D55E00", "prognostic_protective": "#0072B2",
+           "model": "#009E73", "factor": "#CC79A7", "proliferation": "#E69F00",
            "several": "#0b0b0b"}
 
 
@@ -181,31 +182,26 @@ def draw(G: nx.Graph, modules: pd.DataFrame, path: Path) -> None:
     # The page grows with the layout, so the gene labels keep the same size
     # whatever the number of modules.
     width, height = xs.max() - xs.min() + 400, ys.max() - ys.min() + 500
+    plt.rcParams.update({"font.family": "sans-serif",
+                         "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"]})
     fig, ax = plt.subplots(figsize=(width / 190, height / 190))
 
-    # Interactions inside a module are drawn. Interactions between modules
-    # would cross the whole page, so each pair of modules gets one dashed
-    # line with the number of interactions on it (pairs with at least 5).
+    # Only interactions inside a module are drawn. A line between two modules
+    # would cross the modules between them and seem to join those too, so the
+    # interactions between modules are counted in the note under the figure.
     for u, v in H.edges:
         if H.nodes[u]["module"] == H.nodes[v]["module"]:
             ax.plot([pos[u][0], pos[v][0]], [pos[u][1], pos[v][1]], color="#8a8a8a",
                     lw=0.5, alpha=0.3, zorder=1)
-    centre = {m: (cx, top + 110 + r) for m, (cx, top, r) in boxes.items()}
-    for (module_a, module_b), n_links in B.cross_module_links(G, set(pos)).items():
-        if n_links >= 5:
-            (x1, y1), (x2, y2) = centre[module_a], centre[module_b]
-            ax.plot([x1, x2], [y1, y2], color="#555555", lw=0.6 + np.log10(n_links), ls=(0, (4, 3)),
-                    alpha=0.5, zorder=0)
-            ax.text((x1 + x2) / 2, (y1 + y2) / 2, f"{n_links} links", fontsize=8, ha="center",
-                    va="center", color="#333333", zorder=4,
-                    bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#999999", lw=0.5))
+    between = [f"modules {a} and {b}: {n}"
+               for (a, b), n in B.cross_module_links(G, set(pos)).items() if n >= 5]
 
     # The genes: one marker each, with the gene symbol just below it. A larger
     # marker is a stronger association with the endpoint (capped at |z| = 6).
     for gene in H:
         attributes = H.nodes[gene]
         ax.scatter(*pos[gene], s=60 + 45 * min(abs(attributes["cox_z"]), 6),
-                   color=COLOURS[attributes["group"]], edgecolor="white", linewidth=0.8, zorder=2)
+                   color=COLOURS[attributes["group"]], edgecolor="#0b0b0b", linewidth=0.4, zorder=2)
         ax.annotate(gene, pos[gene], xytext=(0, -9), textcoords="offset points", ha="center",
                     va="top", fontsize=6.5, color="#222222", zorder=3)
 
@@ -217,20 +213,20 @@ def draw(G: nx.Graph, modules: pd.DataFrame, path: Path) -> None:
     # The legend. Empty scatters draw nothing on the page; they only give the
     # legend its entries: the colours first, then three marker sizes.
     for name, colour in COLOURS.items():
-        ax.scatter([], [], color=colour, s=90, label=GROUP_LABELS[name])
+        ax.scatter([], [], color=colour, s=90, edgecolor="#0b0b0b", linewidth=0.4, label=GROUP_LABELS[name])
     for z in (1, 3, 5):
-        ax.scatter([], [], color="#bdbdbd", s=60 + 45 * z, label=f"|Cox z| = {z}")
+        ax.scatter([], [], color="#d9d9d9", s=60 + 45 * z, edgecolor="#0b0b0b", linewidth=0.4,
+                   label=f"|Cox z| = {z}")
     ax.legend(fontsize=8.5, loc="lower center", ncol=5, frameon=False,
-              bbox_to_anchor=(0.5, -0.02), columnspacing=1.6, handletextpad=0.5)
+              bbox_to_anchor=(0.5, -0.045), columnspacing=1.6, handletextpad=0.5)
 
-    # The title says how many genes are not drawn, so nobody takes the figure
-    # for the whole network.
+    # The note says how many genes are not drawn, so nobody takes the figure
+    # for the whole network, and counts the interactions between modules.
     left_out = G.number_of_nodes() - H.number_of_nodes()
-    ax.set_title(f"Protein-interaction network of the gene lists, by module "
-                 f"({H.number_of_nodes()} genes shown; {left_out} in fragments of fewer than 4 not drawn)\n"
-                 "Lines inside a module are interactions; "
-                 "a dashed line counts the interactions between two modules",
-                 fontsize=11, pad=12)
+    ax.text(0.5, -0.055, f"{H.number_of_nodes()} genes in modules of 4 or more ({left_out} in smaller "
+            "fragments not drawn). Node size: |Cox z|. Lines are protein interactions inside a module.\n"
+            "Interactions between modules are not drawn: " + "; ".join(between) + ".",
+            transform=ax.transAxes, ha="center", va="top", fontsize=8.5, color="#222222", linespacing=1.5)
     ax.set_xlim(xs.min() - 200, xs.max() + 200)
     ax.set_ylim(ys.max() + 330, ys.min() - 130)       # y grows downwards
     ax.set_aspect("equal")
