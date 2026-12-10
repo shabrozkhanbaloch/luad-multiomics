@@ -33,7 +33,7 @@ This report explains the results. The complete numbers, generated straight from 
 | 3 | MOFA is barely affected by a missing block | 0.607 to 0.611 with any one omics block removed, against 0.611 with none removed (Cox) | Supported under Cox; same direction under the forest |
 | 4 | MOFA is the only method above clinical alone, but the gap is not resolved | +0.012 (−0.003, 0.028) | Not established |
 | 5 | In external cohorts, integration does help | Late fusion beats the clinical model in 6 of 10 cohort-endpoint-model cells, MOFA in 5 of 10; neither is ever worse | Supported, with a caveat about the weaker external clinical model |
-| 6 | Prognostic genes and model genes are different biology | Prognostic genes: cell cycle. Genes kept by the Cox model: surfactant and mucin. 51 protein interactions between the lists against 427 expected | Direction firm, size not |
+| 6 | Prognostic genes and model genes are different biology | Genes linked to higher risk on their own: cell cycle. Genes kept by the Cox model: mucins and other differentiation genes (MUC21, MUC5B, CLDN2, S100P). 51 protein interactions between the lists against 427 expected | Direction firm, size not |
 | 7 | One latent factor tracks outcome, and it is a proliferation axis | MOFA factor 2: Cox z = −3.3. Correlation with a cell-cycle programme −0.82; with that programme removed, z = −0.7 | Nominal, whole-cohort fit. The interpretation was added after the first run (section 10.2) |
 
 **In one sentence.** Adding omics to clinical data does not improve prediction of progression in TCGA-LUAD, but if omics is used, a shared latent-factor model (MOFA) is the safer way to combine it: it beats simple concatenation, loses almost nothing when a block is absent, and transfers to external cohorts.
@@ -118,18 +118,18 @@ Stage is the only characteristic that visibly separates the two groups, which fi
 
 What to read from this:
 
-- **Omics blocks alone are weak.** Under Cox, expression and mutation alone are at chance (0.502 and 0.476). The forest extracts a little more (0.546 for expression and methylation) but stays well below clinical.
-- **Adding a block does not help.** The paired differences against clinical range from −0.031 to +0.008. Mutation is the only block that does no harm (+0.001 with Cox, +0.008 with the forest), and neither gain is resolved.
-- **Two additions are measurably worse under Cox.** Clinical + methylation: −0.021 (−0.038, −0.004). Early fusion: −0.023 (−0.045, −0.002). Hundreds of weakly informative features dilute ten useful ones.
-- **The intervals on single arms are wide** (about ±0.04) because 176 events is a small number. The paired contrasts are much tighter, because both arms are scored on the same resampled patients. Read the contrasts, not the overlap of the bars.
+- Omics blocks alone are weak. Under Cox, expression and mutation alone are at chance (0.502 and 0.476). The forest extracts a little more (0.546 for expression and methylation) but stays well below clinical.
+- Adding a block does not help. The paired differences against clinical range from −0.031 to +0.008. Mutation is the only block that does no harm (+0.001 with Cox, +0.008 with the forest), and neither gain is resolved.
+- Two additions are measurably worse under Cox. Clinical + methylation: −0.021 (−0.038, −0.004). Early fusion: −0.023 (−0.045, −0.002). Hundreds of weakly informative features dilute ten useful ones.
+- The intervals on single arms are wide (about ±0.04) because 176 events is a small number. The paired contrasts are much tighter, because both arms are scored on the same resampled patients. Read the contrasts, not the overlap of the bars.
 
 ## 5. Part 2. Which integration method, and what if a block is missing?
 
-**MOFA is the best of the three, and the most robust.** Simple concatenation is the worst way to combine the blocks under both model families.
+**MOFA is the best of the three, and the least affected by a missing block.** Simple concatenation is the worst way to combine the blocks under both model families.
 
 ![Integration, PFI](figures/fig3_integration_pfi.png)
 
-**Figure 3. Integration methods with and without a missing block.** (a, b) Uno's C for each method when the test patient is missing nothing, one omics block, or all omics. The dotted line is the clinical model. (c, d) The paired difference of late fusion and MOFA against early fusion in the same scenario. Early fusion is a blue circle, late fusion an orange square and MOFA a green diamond, here and in Figure 5. Filled markers: the 95% interval excludes zero. n = 440 patients, 176 events; points are means over 25 test folds; intervals are 95% percentile intervals from 2,000 paired patient-level bootstrap resamples. Models are always trained on complete data; the block is removed from the test patient only. Source data: `source_data/fig3_integration_pfi_ab.csv`, `source_data/fig3_integration_pfi_cd.csv`.
+**Figure 3. Integration methods with and without a missing block.** (a, b) Uno's C for each method when the test patient is missing nothing, one omics block, or all omics. The dotted line is the clinical model. (c, d) The paired difference of late fusion and MOFA against early fusion in the same scenario. Early fusion is a blue circle, late fusion a vermillion square and MOFA a green diamond, here and in Figure 5. Filled markers: the 95% interval excludes zero. n = 440 patients, 176 events; points are means over 25 test folds; intervals are 95% percentile intervals from 2,000 paired patient-level bootstrap resamples. Models are always trained on complete data; the block is removed from the test patient only. Source data: `source_data/fig3_integration_pfi_ab.csv`, `source_data/fig3_integration_pfi_cd.csv`.
 
 **Nothing missing.**
 
@@ -143,9 +143,9 @@ What to read from this:
 
 Bold: resolved.
 
-- **MOFA beats early fusion under both models**, by nearly the same amount (+0.036 and +0.037). This is the most consistent positive result in the study.
-- **Late fusion depends on the model family.** It matches MOFA with the forest and is no better than early fusion with Cox.
-- **MOFA does not beat clinical alone.** It is the only method that sits above the clinical line (0.611 against 0.598 with Cox), but the interval includes zero. This must not be reported as a gain.
+- MOFA beats early fusion under both models, by nearly the same amount (+0.036 and +0.037). This is the most consistent positive result in the study.
+- Late fusion depends on the model family. It matches MOFA with the forest and is no better than early fusion with Cox.
+- MOFA does not beat clinical alone. It is the only method that sits above the clinical line (0.611 against 0.598 with Cox), but the interval includes zero. This must not be reported as a gain.
 
 **A block missing at test time.** Models are always trained on complete data. Early fusion fills a missing block with training means, late fusion drops that block's model, and MOFA estimates the patient's factors from the blocks that are present.
 
@@ -164,10 +164,10 @@ Bold: resolved.
 | Mutation | 0.564 | 0.599 | 0.599 | 0.594 |
 | All omics | 0.585 | 0.594 | 0.589 | 0.594 |
 
-- **MOFA loses almost nothing.** Under Cox it stays between 0.607 and 0.611 whichever single block is removed, and beats early fusion in all three scenarios (+0.026, +0.026, +0.032, all resolved).
-- **Under the forest the gains are the same size but less certain.** MOFA and late fusion are +0.026 to +0.035 above early fusion; only the no-mutation scenario is resolved for both.
-- **With all omics removed, every method falls back to the clinical model**, as it should (0.585 to 0.601). Late fusion with no omics is the clinical model exactly; this is the pairing control, and its difference is exactly zero.
-- **Early fusion improves when blocks are removed** (0.575 with everything, 0.601 with clinical only, under Cox). That is the clearest sign that the concatenated omics features hurt it.
+- MOFA loses almost nothing. Under Cox it stays between 0.607 and 0.611 whichever single block is removed, and beats early fusion in all three scenarios (+0.026, +0.026, +0.032, all resolved).
+- Under the forest the gains are the same size but less certain. MOFA and late fusion are +0.026 to +0.035 above early fusion; only the no-mutation scenario is resolved for both.
+- With all omics removed, every method falls back to the clinical model, as it should (0.585 to 0.601). Late fusion with no omics is the clinical model exactly; this is the pairing control, and its difference is exactly zero.
+- Early fusion improves when blocks are removed (0.575 with everything, 0.601 with clinical only, under Cox). That is the clearest sign that the concatenated omics features hurt it.
 
 **All 34 contrasts.**
 
@@ -188,7 +188,7 @@ Models trained on TCGA were applied unchanged to three independent cohorts. Thes
 
 ![External validation](figures/fig5_external.png)
 
-**Figure 5. Gain over the clinical model in external cohorts.** Each panel is one cohort and endpoint; rows are model families. Points are the difference in Uno's C against the clinical model, with 95% percentile intervals from 2,000 paired bootstrap resamples of the external patients. Models are trained once on the 440 TCGA patients and applied unchanged; patients and events of each cohort are given above its panel. The external clinical model has four covariates (age, sex, stage, smoking), not ten. Marker shapes as in Figure 3; filled markers: the interval excludes zero. Source data: `source_data/fig5_external_a.csv`.
+**Figure 5. Gain over the clinical model in external cohorts.** Each panel is one cohort and endpoint; rows are model families. Points are the difference in Uno's C against the clinical model, with 95% percentile intervals from 2,000 paired bootstrap resamples of the external patients. Models are trained once on the 440 TCGA patients and applied unchanged; patients and events of each cohort are given above its panel. The external clinical model has four covariates (age, sex, stage, smoking), not ten. Marker shapes as in Figure 3; filled markers: the interval excludes zero. "Same as clinical": in GSE31210 relapse-free survival, clinical + expression and early fusion under the penalised Cox model gave a difference of exactly zero with a zero-width interval, so both made exactly the clinical model's predictions, which is what happens when the penalty keeps no expression feature. Source data: `source_data/fig5_external_a.csv`.
 
 | Contrast | First arm better | Not resolved | Second arm better |
 |:--|--:|--:|--:|
@@ -214,11 +214,11 @@ Counts are over 10 cells: five cohort-endpoint pairs under two models.
 
 The forest results are in [RESULTS.md](../RESULTS.md), section 3.
 
-- **Here omics helps.** Late fusion and MOFA improve on the clinical model in about half the cells and are never worse. Under Cox the largest gains are +0.078 (MOFA, GSE72094) and +0.078 (late fusion, GSE31210 relapse-free); under the forest, +0.118 (MOFA, GSE72094).
-- **The gain appears on relapse-free survival too**, in both cohorts that record it, not only on overall survival.
-- **Early fusion transfers poorly.** In GSE31210 relapse-free survival under Cox, early fusion and clinical + expression give exactly the clinical model's score (difference 0.000): the fitted model kept no expression features.
-- **Why this differs from section 4.** Two things change at once. The methods face real missing blocks, and the external clinical model has only four covariates instead of ten, so it is a weaker baseline. The external gain is real but cannot be credited to the integration method alone.
-- **The forest behaves differently.** With the forest, early fusion and clinical + expression do well in GSE72094 (+0.125 and +0.124) and late fusion is resolved but small (+0.033). The ranking of methods is not stable across model families externally.
+- Here omics helps. Late fusion and MOFA improve on the clinical model in about half the cells and are never worse. Under Cox the largest gains are +0.078 (MOFA, GSE72094) and +0.078 (late fusion, GSE31210 relapse-free); under the forest, +0.118 (MOFA, GSE72094).
+- The gain appears on relapse-free survival as well as overall survival, in both cohorts that record it.
+- Early fusion transfers poorly. In GSE31210 relapse-free survival under Cox, early fusion and clinical + expression give exactly the clinical model's score (difference 0.000): the fitted model kept no expression features.
+- Why this differs from section 4. Two things change at once. The methods face real missing blocks, and the external clinical model has only four covariates instead of ten, so it is a weaker baseline. The external gain is real but cannot be credited to the integration method alone.
+- The forest behaves differently. With the forest, early fusion and clinical + expression do well in GSE72094 (+0.125 and +0.124) and late fusion is resolved but small (+0.033). The ranking of methods is not stable across model families externally.
 
 ## 7. Sensitivity: overall survival
 
@@ -234,9 +234,9 @@ Repeating the whole cross-validation with overall survival as the endpoint gives
 | MOFA − early fusion | +0.013 (−0.009, +0.036) | **+0.038 (+0.004, +0.072)** |
 | Late − early fusion | +0.005 (−0.013, +0.022) | **+0.052 (+0.022, +0.083)** |
 
-- **Part 1 holds.** No block added to clinical is resolved as better. Clinical + methylation is worse under the forest (−0.044).
-- **Part 2 holds under the forest only.** Late fusion and MOFA beat early fusion with the forest, most strongly when expression is missing (+0.073 and +0.065). Under Cox no integration contrast is resolved on overall survival.
-- **MOFA remains the highest-scoring Cox arm** (0.659) and again does not resolve against clinical.
+- Part 1 holds. No block added to clinical is resolved as better. Clinical + methylation is worse under the forest (−0.044).
+- Part 2 holds under the forest only. Late fusion and MOFA beat early fusion with the forest, most strongly when expression is missing (+0.073 and +0.065). Under Cox no integration contrast is resolved on overall survival.
+- MOFA remains the highest-scoring Cox arm (0.659) and again does not resolve against clinical.
 
 Figures: [prediction](figures/fig2_prediction_os.png), [integration](figures/fig3_integration_os.png), [all contrasts](figures/figS_contrasts_os.png). They are drawn exactly as Figures 2 to 4, for overall survival: n = 440 patients, 149 deaths within 60 months. Source data: `source_data/fig2_prediction_os_ab.csv`, `fig3_integration_os_ab.csv`, `fig3_integration_os_cd.csv`, `figS_contrasts_os_ab.csv`.
 
@@ -248,10 +248,10 @@ Figures: [prediction](figures/fig2_prediction_os.png), [integration](figures/fig
 
 **Figure 6. The ten MOFA factors, fitted on the whole cohort.** (a) Share of each block's variance a factor explains. (b) Association with progression in a single-factor Cox model; dotted lines mark |z| = 2 and the one factor beyond them is blue. (c) Pearson correlation with patient covariates. n = 440 patients, 176 events. The factors here are fitted on all patients to describe them; the factors used for prediction are refitted inside every training fold. Source data: `source_data/fig6_mofa_factors_abc.csv`.
 
-- **Factor 1 is a methylation factor** (20% of methylation variance, almost none elsewhere) and is not associated with outcome.
-- **Factor 2 is the only factor associated with progression** (z = −3.34). It is also the only factor shared across all three blocks (11% of expression, 8% of mutation, 6% of methylation variance).
-- **Factor 2 tracks mutation burden** (r = −0.57), with weaker links to age (+0.24), smoking (−0.19) and stage (−0.17). Its top genes overlap the proliferation genes. A high score means lower mutation burden, lower proliferation and lower risk.
-- **Factor 4 is borderline** (z = +1.98) and correlates with male sex (+0.19).
+- Factor 1 is a methylation factor (20% of methylation variance, almost none elsewhere) and is not associated with outcome.
+- Factor 2 is the only factor associated with progression (z = −3.34). It is also the only factor shared across all three blocks (11% of expression, 8% of mutation, 6% of methylation variance).
+- Factor 2 tracks mutation burden (r = −0.57), with weaker links to age (+0.24), smoking (−0.19) and stage (−0.17). Its top genes overlap the proliferation genes. A high score means lower mutation burden, lower proliferation and lower risk.
+- Factor 4 is borderline (z = +1.98) and correlates with male sex (+0.19).
 
 This explains Part 2: MOFA compresses thousands of features into ten factors, of which one carries the signal, so the survival model has little room to overfit.
 
@@ -263,7 +263,7 @@ Five gene lists were compared.
 |:--|--:|:--|
 | Prognostic, higher risk | 150 | Top univariate Cox z above +3 |
 | Prognostic, protective | 150 | Top univariate Cox z below −3 |
-| Kept by the Cox model | 150 | Selected by the penalised Cox model in at least 5 of 25 folds |
+| Kept by the Cox model | 150 | The 150 genes the penalised Cox model selected most often: all 140 selected in at least 7 of 25 folds, and 10 of the 67 selected in 6 folds, taken in the order they appear in the table |
 | MOFA factor 2 | 50 | Largest weights on factor 2 |
 | Proliferation metagene | 8 | MKI67, TOP2A, CDK1, BIRC5, RRM2, CCNB1, AURKA, PLK1 (fixed in advance) |
 
@@ -271,11 +271,11 @@ Five gene lists were compared.
 
 **Figure 7. Genes that are prognostic on their own differ from genes the model keeps.** (a) Number of genes from each list in the seven largest network modules; shading is the share of the module. (b) Protein interactions per gene, by list; the bar is the median. (c) Genes shared by two lists against the number expected by chance. (d) Protein interactions between two lists against the number expected when the list labels are shuffled over the genes of the network; this shuffle does not keep each gene's number of interactions with its label, so the direction is reliable and the size is not. Interactions are STRING links with a combined score of at least 700; numbers in brackets are genes. Source data: `source_data/fig7_biology_a.csv`, `source_data/fig7_biology_b.csv`, `source_data/fig7_biology_c.csv`, `source_data/fig7_biology_d.csv`.
 
-- **Prognostic risk genes are cell-cycle genes.** Modules 1 and 3 (cell cycle, sister chromatid cohesion) hold 55 of them and only 3 model genes. Hubs: CDK1, BUB1, BUB1B, CCNA2, CCNB1.
-- **The Cox model keeps differentiation genes.** Module 4 (surfactant metabolism: SFTPB, SFTPC, NKX2-1) holds 16 model genes; module 7 (mucins: MUC5B, MUC16, MUC21) holds 9. The genes selected most often are CLDN2 (20 of 25 folds), MUC21 (19), CPS1, GLB1L3, ANGPTL4 and TCN1 (18 each).
-- **The lists share more genes than chance** (13 against 3.1 expected, p = 1.4 × 10⁻⁵) **but are far apart in the protein network**: 51 interactions between them against 427 expected.
-- **The proliferation genes are not in the model at all.** No overlap, and no protein interactions between the two lists (23 expected).
-- **Factor 2 bridges both.** It shares 11 genes with the prognostic list and 10 with the model list.
+- Prognostic risk genes are cell-cycle genes. Modules 1 and 3 (cell cycle, sister chromatid cohesion) hold 55 of them and only 3 model genes. Hubs: CDK1, BUB1, BUB1B, CCNA2, CCNB1.
+- The Cox model keeps mucin and other differentiation genes, but not the surfactant genes themselves. Module 4 is named after surfactant metabolism and holds 16 model genes, but those are CLDN2, S100P, CDH17, CA9, AQP5, AGER and others; its surfactant genes SFTPB and NKX2-1 are in the protective prognostic list, and SFTPC is a factor-2 gene. Module 7 (mucins) holds 9 model genes, among them MUC21, MUC5B and MUC16. The genes selected most often are CLDN2 (20 of 25 folds), MUC21 (19), CPS1, GLB1L3, ANGPTL4 and TCN1 (18 each).
+- The lists share more genes than chance (13 against 3.1 expected, p = 1.4 × 10⁻⁵) **but are far apart in the protein network**: 51 interactions between them against 427 expected.
+- The proliferation genes are not in the model at all. No overlap, and no protein interactions between the two lists (23 expected).
+- Factor 2 bridges both. It shares 11 genes with the prognostic list and 10 with the model list.
 
 A reading consistent with these results: the proliferation signal is strong but redundant, since dozens of tightly correlated genes carry the same information, so a penalised model takes that information from elsewhere and spends its coefficients on lineage and differentiation markers. This is an interpretation, not a tested claim.
 
@@ -297,7 +297,7 @@ Modules 1 and 3 are the high-risk modules (mean z near +2.8, enrichment FDR belo
 
 ![Network coloured by gene list](figures/network_cytoscape_lists.png)
 
-**Figure 8. Protein-interaction network of the gene lists, drawn in Cytoscape.** 196 genes in modules of four or more; node size is |Cox z|. Each gene list has its own colour and node shape. Risk genes (orange circles) fill modules 1 and 3; model genes (green squares) fill modules 4 and 7. Interactions between modules are hidden: 316 between modules 1 and 3, 27 between 1 and 6, 6 between 3 and 6. Modules are Louvain communities named by their top enriched term. The positions of genes inside a module are a layout and carry no meaning. Vector copy: `figures/network_cytoscape_lists.pdf`. Source data: `network/network_nodes.tsv`, `network/network_edges.tsv`, `tables/biology_network_centrality.csv`.
+**Figure 8. Protein-interaction network of the gene lists, drawn in Cytoscape.** 196 genes in modules of four or more; node size is |Cox z|. Each gene list has its own colour and node shape. Risk genes (vermillion circles) fill modules 1 and 3; model genes (green squares) fill modules 4 and 7. Interactions between modules are hidden: 316 between modules 1 and 3, 27 between 1 and 6, 6 between 3 and 6. Modules are Louvain communities named by their top enriched term. The positions of genes inside a module are a layout and carry no meaning. Vector copy: `figures/network_cytoscape_lists.pdf`. Source data: `network/network_nodes.tsv`, `network/network_edges.tsv`, `tables/biology_network_centrality.csv`.
 
 The same network coloured by Cox z: [figures/network_cytoscape_coxz.png](figures/network_cytoscape_coxz.png). Both are also saved as vector PDF. To explore it, open [network/network.cys](network/network.cys) in Cytoscape.
 
@@ -317,10 +317,10 @@ The same network coloured by Cox z: [figures/network_cytoscape_coxz.png](figures
 | No fixed block width puts omics above clinical | Best gain −0.009 (clinical + expression, 50 genes, Cox) | Informative |
 | Verdicts agree under Uno's C and Harrell's C | 27 of 34 agree; 5 change sign; differences correlate at r = 0.91 | Informative |
 
-- **The pipeline does not leak.** With a shuffled outcome every arm falls to chance, while the real outcome gives 0.56 to 0.61.
-- **The null result in Part 1 is not a tuning artefact.** At 50, 500 or 2,000 features per block, omics never beats clinical, and performance falls as the blocks widen.
-- **The signal is there, the model just does not need it.** An eight-gene proliferation score with no fitting reaches 0.575, above the tuned expression-only models (0.502 and 0.546). Expression is prognostic; it is not prognostic beyond stage.
-- **Metric dependence is real in places.** Seven verdicts differ between the two metrics, including MOFA − clinical, which is resolved as a gain under Harrell's C with both models but not under Uno's C. The pre-declared primary metric is Uno's C.
+- The pipeline does not leak. With a shuffled outcome every arm falls to chance, while the real outcome gives 0.56 to 0.61.
+- The null result in Part 1 is not a tuning artefact. At 50, 500 or 2,000 features per block, omics never beats clinical, and performance falls as the blocks widen.
+- The signal is there, the model just does not need it. An eight-gene proliferation score with no fitting reaches 0.575, above the tuned expression-only models (0.502 and 0.546). Expression is prognostic; it is not prognostic beyond stage.
+- Metric dependence is real in places. Seven verdicts differ between the two metrics, including MOFA − clinical, which is resolved as a gain under Harrell's C with both models but not under Uno's C. The pre-declared primary metric is Uno's C.
 
 ## 10. Added after the first run
 
@@ -345,9 +345,9 @@ A concordance of 0.60 is hard to picture. Here the 440 patients are split into t
 
 What it shows:
 
-- **Every model separates the high-risk third from the rest.** About a third of the high-risk group is progression-free at 36 months, against about 60% of the low-risk group.
-- **The clinical Cox model does not separate its low and middle thirds**: the middle third does slightly better than the low third (0.61 against 0.55). With MOFA under Cox the three groups are in order.
-- **This is not evidence that MOFA is better than the clinical model.** The intervals of neighbouring groups overlap, no test here compares two arms, and the planned comparison says the difference is not resolved (+0.012, section 5). The figure is a picture of the concordances already reported, not a new result.
+- Every model separates the high-risk third from the rest. About a third of the high-risk group is progression-free at 36 months, against about 60% of the low-risk group.
+- The clinical Cox model does not separate its low and middle thirds: the middle third does slightly better than the low third (0.61 against 0.55). With MOFA under Cox the three groups are in order.
+- This is not evidence that MOFA is better than the clinical model. The intervals of neighbouring groups overlap, no test here compares two arms, and the planned comparison says the difference is not resolved (+0.012, section 5). The figure is a picture of the concordances already reported, not a new result.
 
 The same figure for overall survival: [figures/fig9_survival_os.png](figures/fig9_survival_os.png).
 
@@ -370,10 +370,10 @@ Section 8.1 found one factor associated with progression, factor 2, and noted th
 
 What it shows:
 
-- **Factor 2 is a proliferation axis.** Its strongest correlation is with the cell-cycle programme (r = −0.82), then DNA damage repair (−0.71). At the other end is lung differentiation, the surfactant genes (+0.64). A high value of the factor means a differentiated, slowly dividing tumour; a low value means a proliferating one. Low values also go with TP53 mutation (−0.36) and a higher mutation burden (−0.57).
-- **Its link to outcome is proliferation.** Remove what the nine cell-cycle genes explain and the association with progression falls from z = −3.3 to −0.7. Remove mutation burden instead and it does not fall at all (−3.8). So the correlation with mutation burden noted in section 8.1 is a companion of the factor, not the reason it is prognostic.
-- **It is only partly the clinical covariates.** With stage, age, sex and smoking removed the factor is still associated with progression (z = −2.6).
-- **This joins the two gene lists of section 8.2.** Genes that are prognostic on their own are cell-cycle genes; genes the Cox model keeps are surfactant and mucin genes. Those are the two ends of this one axis. The lists share few genes and few protein interactions, but they appear to measure the same thing from opposite sides. This reading is consistent with the data here and was not tested.
+- Factor 2 is a proliferation axis. Its strongest correlation is with the cell-cycle programme (r = −0.82), then DNA damage repair (−0.71). At the other end is lung differentiation, the surfactant genes (+0.64). A high value of the factor means a differentiated, slowly dividing tumour; a low value means a proliferating one. Low values also go with TP53 mutation (−0.36) and a higher mutation burden (−0.57).
+- Its link to outcome is proliferation. Remove what the nine cell-cycle genes explain and the association with progression falls from z = −3.3 to −0.7. Remove mutation burden instead and it does not fall at all (−3.8). So the correlation with mutation burden noted in section 8.1 is a companion of the factor, not the reason it is prognostic.
+- It is only partly the clinical covariates. With stage, age, sex and smoking removed the factor is still associated with progression (z = −2.6).
+- This partly joins the two gene lists of section 8.2. Genes linked to higher risk on their own are cell-cycle genes; genes the Cox model keeps are mucin and other differentiation genes. Where these genes load mainly on factor 2, they sit at opposite ends of it: all 24 such risk genes at the proliferation end, 28 of the 35 such model genes at the differentiation end. But only 35 of the 150 model genes load mainly on factor 2, and more (38) load mainly on factor 4, so this reading covers about a quarter of the model list. It is consistent with the data here and was not tested.
 
 Read these before using it:
 
@@ -397,9 +397,9 @@ This project asks the question of my MSc dissertation again with a different des
 | The same, random survival forest | −0.031 (−0.075, +0.013) | −0.031 (−0.080, +0.018) |
 | Late fusion against the simple alternative, forest | +0.038 (0.007, 0.070), against mean imputation with a block missing | +0.030 (0.002, 0.060), against early fusion |
 
-- **The main answer is the same in both.** Adding every omics block to the clinical covariates lowers concordance by about 0.03, resolved under penalised Cox and in the same direction under the forest.
-- **So is the one positive finding about strategy.** Keeping one model per block and combining their risks beats pushing everything through one model, under the forest, by about 0.03.
-- **What is new here:** MOFA, the methylation block inside the main analysis, three external cohorts, and a plan fixed before the run in place of 106 comparisons.
+- The main answer is the same in both. Adding every omics block to the clinical covariates lowers concordance by about 0.03, resolved under penalised Cox and in the same direction under the forest.
+- So is the one positive finding about strategy. Keeping one model per block and combining their risks beats pushing everything through one model, under the forest, by about 0.03.
+- What is new here: MOFA, the methylation block inside the main analysis, three external cohorts, and a plan fixed before the run in place of 106 comparisons.
 
 The numbers of the dissertation are quoted from it and cannot be checked from this repository.
 
